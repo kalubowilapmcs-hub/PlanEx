@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlanEx Architecture | House Planning & Cost Calculator</title>
+<meta name="description" content="House planning and construction cost estimating. Enter your square feet and get an instant estimate.">
+<style>
+:root{color-scheme:light;--bg:#f6f8fa;--card:#fff;--text:#14212d;--muted:#58697a;--accent:#e08e0b;--accent2:#0d9488;--line:#dbe3ea}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+.tag{color:var(--accent);font-weight:700;letter-spacing:.15em;font-size:.75rem;text-transform:uppercase}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);margin-bottom:10px}
+.muted{color:var(--muted)}
+.logo{font-weight:800;font-size:1.2rem;padding:22px 0}.logo b{color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:#fff;padding:12px 24px;border-radius:10px;font-weight:700;border:0;cursor:pointer;font-size:1rem;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 25px rgba(245,165,36,.35)}
+.hero{position:relative;overflow:hidden;padding:30px 0 70px}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:12px 0 16px}
+.hero h1 span{color:var(--accent)}
+.hero p{max-width:480px;margin-bottom:26px;font-size:1.05rem}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+@media(max-width:780px){.grid2{grid-template-columns:1fr}}
+.house{width:100%;max-width:340px;margin:auto}
+.house path,.house rect,.house line{fill:none;stroke:var(--accent2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 3s ease forwards}
+.house .d2{animation-delay:.8s}.house .d3{animation-delay:1.6s}.house .win{stroke:var(--accent);animation-delay:2.2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.22;animation:float 9s ease-in-out infinite;z-index:-1}
+.b1{width:300px;height:300px;background:var(--accent);top:0;right:-80px}
+.b2{width:260px;height:260px;background:var(--accent2);bottom:0;left:-80px;animation-delay:-4s}
+@keyframes float{50%{transform:translate(30px,-40px) scale(1.1)}}
+section{padding:50px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:6px}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:1.1rem}
+input:focus{outline:2px solid var(--accent)}
+.boxes{margin-top:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:560px){.boxes{grid-template-columns:1fr}}
+.b{padding:18px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center;transition:transform .25s,border-color .25s}
+.b:hover{transform:translateY(-4px);border-color:var(--accent)}
+.b span{display:block;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.b b{font-size:1.25rem;color:var(--accent);word-break:break-word}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+.row{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);padding:16px 20px;border-radius:14px;margin-top:14px;transition:transform .25s,border-color .25s}
+.row:hover{transform:translateX(8px);border-color:var(--accent)}
+.row span:first-child{font-size:1.5rem}
+footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid var(--line);font-size:.85rem;margin-top:30px}
+footer a{margin-left:12px;cursor:pointer;text-decoration:underline}footer a:hover{color:var(--accent)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
+/* admin */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:20px}
+.modal.open{display:grid}
+.modal .box{width:100%;max-width:380px;display:grid;gap:14px}
+.hide{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.season{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.season input,.season select{padding:9px;font-size:.95rem}
+select{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.x{background:none;border:0;color:#dc2626;cursor:pointer;justify-self:end;font-size:.85rem}
+pre{background:var(--bg);padding:10px;border-radius:8px;font-size:.8rem;overflow-x:auto;border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.house *{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="blob b1"></div><div class="blob b2"></div>
+  <div class="wrap">
+    <div class="logo">Plan<b>Ex</b> Architecture</div>
+    <div class="grid2">
+      <div>
+        <span class="tag">House Planning &amp; Estimating</span>
+        <h1>Plan your home. <span>Know the cost.</span></h1>
+        <p class="muted">We design house plans and estimate construction costs, so you can build with confidence and a clear budget.</p>
+        <a href="#calc" class="btn">Calculate My Cost</a>
+      </div>
+      <svg class="house" viewBox="0 0 300 260" aria-label="Animated house blueprint">
+        <path d="M20 130 L150 30 L280 130"/><rect class="d2" x="45" y="125" width="210" height="110"/>
+        <rect class="d3" x="125" y="165" width="50" height="70"/>
+        <rect class="win" x="65" y="150" width="40" height="35"/><rect class="win" x="195" y="150" width="40" height="35"/>
+        <line class="d3" x1="10" y1="235" x2="290" y2="235"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section id="calc"><div class="wrap" style="max-width:760px">
+  <div class="box rv">
+    <h2>Cost Calculator</h2>
+    <p class="muted" style="margin-bottom:20px">Enter your house size to get an instant estimate.</p>
+    <label for="sqft">House size (square feet)</label>
+    <input id="sqft" type="number" min="0" inputmode="numeric" placeholder="e.g. 1500">
+    <div class="boxes">
+      <div class="b"><span>Planning cost</span><b id="plan">Rs. 0</b></div>
+      <div class="b"><span>House construction cost</span><b id="build">Rs. 0</b></div>
+    </div>
+    <p class="note">* This is an approximate estimate. Contact us for an exact quotation.</p>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap" style="max-width:640px">
+  <div class="rv">
+    <h2>Contact Us</h2>
+    <p class="muted">Call, message or email us to get started.</p>
+    <a class="row" href="tel:+94706546641"><span>📞</span><span>070 654 6641</span></a>
+    <a class="row" href="mailto:planexarchitecture@gmail.com"><span>✉️</span><span>planexarchitecture@gmail.com</span></a>
+    <a class="row" href="https://wa.me/94706546641" target="_blank" rel="noopener"><span>💬</span><span>WhatsApp us</span></a>
+  </div>
+</div></section>
+
+<footer>© <span id="yr"></span> PlanEx Architecture <a id="adminLink" title="Admin login">Admin Login</a></footer>
+
+<!-- Admin -->
+<div class="modal" id="modal"><div class="box">
+  <div id="loginView" style="display:grid;gap:14px">
+    <h2>Admin Login</h2>
+    <div><label for="u">Username</label><input id="u" autocomplete="off"></div>
+    <div><label for="pw">Password</label><input id="pw" type="password"></div>
+    <p id="err" class="note hide" style="color:#f87171">Wrong username or password.</p>
+    <button class="btn" id="loginBtn">Login</button>
+  </div>
+  <div id="adminView" style="display:none;gap:12px;max-height:75vh;overflow-y:auto">
+    <h2>Edit Rates</h2>
+    <p class="note" style="margin:0">Default rates (Rs. per sq ft) are used when no season matches.</p>
+    <div class="two"><div><label for="dPlan">Planning (per sq ft)</label><input id="dPlan" type="number" min="0" step="any"></div>
+    <div><label for="dBuild">Construction (per sq ft)</label><input id="dBuild" type="number" min="0" step="any"></div></div>
+    <p class="note" style="margin:6px 0 0"><b>Seasonal rates</b> apply automatically every year during the months you choose.</p>
+    <div id="seasons" style="display:grid;gap:10px"></div>
+    <button class="btn" id="addSeason" style="background:var(--line);color:var(--text)">+ Add season</button>
+    <button class="btn" id="saveBtn">Save</button>
+    <p class="note" id="saved" style="display:none">Saved on this device. To update it for ALL visitors, replace the CONFIG line in index.html with this and upload the file again:</p>
+    <pre id="cfgOut" style="display:none"></pre>
+  </div>
+  <button class="btn" id="closeBtn" style="background:var(--line);color:var(--text)">Close</button>
+</div></div>
+
+<script>
+// ====== RATES (Rs. per sq ft) — hidden from the page, changed only via Admin ======
+const CONFIG={default:{plan:15,build:7000},seasons:[]};
+// Example season: {name:"Festive season",from:11,to:1,plan:20,build:7500}  (months 1-12; ranges may wrap over the new year)
+// ===================================================================================
+
+const $=id=>document.getElementById(id);
+const fmt=n=>"Rs. "+Math.round(n).toLocaleString("en-LK");
+function cfg(){
+  try{const c=JSON.parse(localStorage.getItem("pxRates"));if(c&&c.default)return c}catch(e){}
+  return CONFIG;
+}
+function rates(){
+  const c=cfg(),m=new Date().getMonth()+1;
+  for(const x of c.seasons||[]){
+    const hit=x.from<=x.to?(m>=x.from&&m<=x.to):(m>=x.from||m<=x.to);
+    if(hit)return x;
+  }
+  return c.default;
+}
+
+// animated numbers
+const cur={plan:0,build:0};
+function animate(key,to){
+  const el=$(key),from=cur[key],t0=performance.now();
+  (function step(t){
+    const p=Math.min((t-t0)/500,1),v=from+(to-from)*(1-Math.pow(1-p,3));
+    el.textContent=fmt(v);
+    if(p<1)requestAnimationFrame(step);else cur[key]=to;
+  })(t0);
+}
+function calc(){
+  const a=Math.max(+$("sqft").value||0,0),r=rates();
+  animate("plan",a*r.plan);animate("build",a*r.build);
+}
+$("sqft").addEventListener("input",calc);
+
+// scroll reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+$("yr").textContent=new Date().getFullYear();
+
+// admin (client-side only — see note in the chat)
+const A=btoa("pmk2005:2005");
+function openM(){$("modal").classList.add("open")}
+$("adminLink").onclick=openM;
+$("closeBtn").onclick=()=>{$("modal").classList.remove("open");$("pw").value="";showLogin()};
+function showLogin(){$("loginView").style.display="grid";$("adminView").style.display="none";$("err").classList.add("hide")}
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const mopts=v=>MONTHS.map((n,i)=>`<option value="${i+1}"${i+1==v?" selected":""}>${n}</option>`).join("");
+function addSeason(x){
+  x=x||{name:"",from:1,to:1,plan:+$("dPlan").value||0,build:+$("dBuild").value||0};
+  const d=document.createElement("div");d.className="season";
+  d.innerHTML=`<input class="sn" placeholder="Season name (e.g. Festive season)" value="${(x.name||"").replace(/"/g,"&quot;")}">
+  <div class="two"><div><label>From month</label><select class="sf">${mopts(x.from)}</select></div><div><label>To month</label><select class="st">${mopts(x.to)}</select></div></div>
+  <div class="two"><div><label>Planning rate</label><input class="sp" type="number" min="0" step="any" value="${x.plan}"></div><div><label>Construction rate</label><input class="sb" type="number" min="0" step="any" value="${x.build}"></div></div>
+  <button type="button" class="x">Remove</button>`;
+  d.querySelector(".x").onclick=()=>d.remove();
+  $("seasons").appendChild(d);
+}
+$("addSeason").onclick=()=>addSeason();
+$("loginBtn").onclick=()=>{
+  if(btoa($("u").value.trim()+":"+$("pw").value)===A){
+    const c=cfg();$("dPlan").value=c.default.plan;$("dBuild").value=c.default.build;
+    $("seasons").innerHTML="";(c.seasons||[]).forEach(addSeason);
+    $("loginView").style.display="none";$("adminView").style.display="grid";$("saved").style.display="none";$("cfgOut").style.display="none";
+  }else $("err").classList.remove("hide");
+};
+$("saveBtn").onclick=()=>{
+  const c={default:{plan:+$("dPlan").value||0,build:+$("dBuild").value||0},seasons:[...document.querySelectorAll(".season")].map(d=>({
+    name:d.querySelector(".sn").value.trim()||"Season",from:+d.querySelector(".sf").value,to:+d.querySelector(".st").value,
+    plan:+d.querySelector(".sp").value||0,build:+d.querySelector(".sb").value||0}))};
+  try{localStorage.setItem("pxRates",JSON.stringify(c))}catch(e){}
+  $("cfgOut").textContent="const CONFIG="+JSON.stringify(c)+";";
+  $("saved").style.display="block";$("cfgOut").style.display="block";calc();
+};
+</script>
+</body>
+</html>
